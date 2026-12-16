@@ -89,6 +89,32 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .chal span{flex:1 1 14em;font-size:15px}
 .chal b{color:light-dark(#0b7d93,#7fe0f0)}
 .chal .btn[aria-pressed=true]{background:var(--coral)}
+.seats{margin:18px 0 6px;border-radius:24px;padding:16px}
+.seats h3{font-size:20px;margin:0 0 4px}.seats .note{margin:0 0 10px;font-size:15px}
+.seats .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.seats .chip{border:2px solid var(--c);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.seats .chip.on{background:var(--c);color:#fff}
+.seats .flights{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.seats .flight{background:var(--glass2);border:1px solid var(--edge);border-radius:20px;padding:14px}
+.seats h4{margin:0;font-size:17px}.seats .fsub{margin:2px 0 10px;font-size:13px;color:var(--soft)}
+.seats .fbody{display:flex;flex-direction:column;align-items:center;gap:14px}.seats .plane{flex:none}
+.seats .nose{width:210px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:10px 0 6px;border:2px solid light-dark(rgba(11,26,36,.18),rgba(255,255,255,.22));border-bottom:0;border-radius:100px 100px 0 0}
+.seats .cab{width:210px;border:2px solid light-dark(rgba(11,26,36,.18),rgba(255,255,255,.22));border-top:0;border-radius:0 0 18px 18px;padding:4px 8px 10px;box-sizing:border-box}
+.seats .hdr,.seats .row{display:grid;grid-template-columns:18px repeat(3,24px) 22px repeat(3,24px);gap:3px;align-items:center;justify-content:center}
+.seats .hdr span{font-size:11px;font-weight:700;color:var(--soft);text-align:center}
+.seats .row{margin-top:3px}.seats .rn{font-size:10px;color:var(--soft);text-align:right}
+.seats .ai{font-size:10px;color:var(--soft);text-align:center}
+.seats .st{height:24px;border-radius:6px 6px 4px 4px;background:light-dark(rgba(11,26,36,.09),rgba(255,255,255,.1))}
+.seats .st.on{background:var(--c);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center}
+.seats .st.dim,.seats li.dim{opacity:.3}
+.seats .gap{text-align:center;font-size:11px;color:var(--soft);padding:4px 0}
+.seats .who{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));column-gap:14px}
+.seats .who li{padding:6px 0;border-bottom:1px solid light-dark(rgba(11,26,36,.08),rgba(255,255,255,.08));font-size:14px}
+.seats .who li.me{font-size:15px}
+.seats .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.seats .seat{font-weight:800;color:var(--blue)}.seats .k{font-size:12px;color:var(--soft)}
+.seats .nb{display:block;font-size:12px;color:var(--soft);margin-left:16px}
+@media(max-width:600px){.seats{padding:14px 12px}}
 .atl{margin:18px 0 6px;border-radius:24px;padding:16px}
 .atl h3{font-size:20px;margin:0 0 4px}
 .atl .note{margin:0 0 12px;font-size:15px}.atl .note b{color:var(--coral);white-space:nowrap}
@@ -171,6 +197,10 @@ const LON0=-67.32,LON1=-65.18,LAT0=17.86,LAT1=18.56,MW=1000,MH=344;
 const px=(lat,lon)=>[(lon-LON0)/(LON1-LON0)*MW,(LAT1-lat)/(LAT1-LAT0)*MH];
 const HOME={name:"Palmas del Mar (home)",lat:18.0788,lon:-65.8046,q:"18.0788328,-65.8045871"};
 const SAVED="https://maps.app.goo.gl/zyd4jdjxxVKeyTkcA";
+const PEOPLE=[["Derrick","#0a84ff"],["Angie","#ff6b4a"],["Joey","#30d158"],["David","#af52de"],["Abby","#ff9f0a"],["Lauren","#ff2d78"],["Kate","#14b8a6"]];
+const SEATS=[
+ {id:"f1",title:"Austin → Atlanta",sub:"Frontier F9 4702 · leaves 10:48 AM",seats:{Derrick:"18A",Angie:"18B",Joey:"11C",David:"25E",Abby:"19F",Lauren:"11B",Kate:"25D"}},
+ {id:"f2",title:"Atlanta → San Juan",sub:"Frontier F9 2872 · leaves 7:06 PM",seats:{Derrick:"11C",Angie:"29B",Joey:"27B",David:"11F",Abby:"29C",Lauren:"11E",Kate:"11B"}}];
 const ATL={note:"Land <b>2:11 PM</b>, fly out <b>7:06 PM</b>. Leaving means going back through security with 7 people the week before Christmas, so be back at ATL security by <b>5:15 PM</b>. Flight late or lines long? Stay inside.",opts:[
  {id:"dwarf",k:"diner",name:"Chick-fil-A Dwarf House, Hapeville",how:"Uber XL or 2 cars, a few minutes",m:"d",q:"Chick-fil-A Dwarf House, 461 N Central Ave, Hapeville, GA",a:"Where Chick-fil-A began in 1946 and the chicken sandwich was invented. Besides the usual menu: Dwarf Burgers, the Hot Brown, a dine-in room and a dessert bar. Look for the kid-sized front door.",p:"Open Mon to Sat, 6 AM to 10 PM. Closest option to the airport."},
  {id:"virgil",k:"city",name:"Virgil's Gullah Kitchen, College Park",how:"MARTA, 1 stop",m:"r",q:"Virgil's Gullah Kitchen & Bar, 3721 Main St, College Park, GA",a:"Gullah Geechee cooking from the Georgia and Carolina coast: red rice, seafood rice, fried shrimp and fish baskets, shrimp and grits.",p:"Open Mon to Thu, 11 AM to 9 PM. About a 7-minute walk from College Park station."},
@@ -333,6 +363,25 @@ function fly(to){
 svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(!g)return;const el=$("s-"+g.dataset.s);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),1600)}});
 const mapRO=new ResizeObserver(()=>{vb=target(DAYS.find(x=>x.id===cur));draw()});mapRO.observe(svg);
 
+function seatsHTML(){
+  const col=Object.fromEntries(PEOPLE),me=S.me||"",L="ABCDEF",kind={A:"window",F:"window",B:"middle",E:"middle",C:"aisle",D:"aisle"};
+  const next=(f,n)=>{const s=f.seats[n],r=+s.slice(0,-1),i=L.indexOf(s.slice(-1)),side=x=>x<3?0:1,nx=[],ac=[],nr=[];
+    for(const [m,t] of Object.entries(f.seats)){if(m===n)continue;const r2=+t.slice(0,-1),j=L.indexOf(t.slice(-1));
+      if(r2===r&&side(i)===side(j)&&Math.abs(i-j)===1)nx.push(m);
+      else if(r2===r)ac.push(m);
+      else if(Math.abs(r2-r)===1&&side(i)===side(j)&&Math.abs(i-j)<=1)nr.push(m+(r2<r?" (in front)":" (behind)"))}
+    const out=[];if(nx.length)out.push("Next to "+nx.join(" and "));if(ac.length)out.push("Same row: "+ac.join(", "));if(nr.length)out.push("Close by: "+nr.join(", "));return out};
+  const plane=f=>{const by={};for(const [n,s] of Object.entries(f.seats))by[s]=n;
+    const rows=[...new Set(Object.values(f.seats).map(s=>+s.slice(0,-1)))].sort((a,b)=>a-b);let html=`<div class="plane"><div class="nose">Front of plane</div><div class="cab"><div class="hdr"><span></span>${"ABC".split("").map(l=>`<span>${l}</span>`).join("")}<span></span>${"DEF".split("").map(l=>`<span>${l}</span>`).join("")}</div>`,prev=null;
+    for(const r of rows){if(prev!==null&&r-prev>1)html+=`<div class="gap">· · · ${r-prev-1===1?"1 row":(r-prev-1)+" rows"} · · ·</div>`;
+      const seat=l=>{const n=by[r+l];return n?`<span class="st on${me&&me!==n?" dim":""}" style="--c:${col[n]}" title="${n} ${r}${l}">${n.slice(0,2)}</span>`:`<span class="st"></span>`};
+      html+=`<div class="row"><span class="rn">${r}</span>${"ABC".split("").map(seat).join("")}<span class="ai">${r}</span>${"DEF".split("").map(seat).join("")}</div>`;prev=r}
+    return html+`</div></div>`};
+  const list=f=>`<ul class="who">`+PEOPLE.filter(([n])=>f.seats[n]).sort((a,b)=>{const x=f.seats[a[0]],y=f.seats[b[0]];return (+x.slice(0,-1)-+y.slice(0,-1))||x.slice(-1).localeCompare(y.slice(-1))}).map(([n,c])=>{const s=f.seats[n],nb=next(f,n);
+    return `<li class="${me===n?"me":""}${me&&me!==n?" dim":""}"><span class="sw" style="background:${c}"></span><b>${n}</b> <span class="seat">${s}</span> <span class="k">${kind[s.slice(-1)]}</span>${nb.length?`<span class="nb">${nb.join(" · ")}</span>`:`<span class="nb">No family right next to you</span>`}</li>`}).join("")+`</ul>`;
+  return `<section class="seats glass" aria-label="Seat assignments"><h3>Our seats</h3><p class="note">Tap your name to find your seat on both flights.</p><div class="chips">`+
+    PEOPLE.map(([n,c])=>`<button type="button" class="chip${me===n?" on":""}" data-me="${n}" style="--c:${c}" aria-pressed="${me===n}">${n}</button>`).join("")+`</div><div class="flights">`+
+    SEATS.map(f=>`<div class="flight"><h4>${f.title}</h4><p class="fsub">${f.sub}</p><div class="fbody">${plane(f)}${list(f)}</div></div>`).join("")+`</div></section>`}
 function atlCard(o){const pk=S.atl||"";
   return `<div class="card${pk===o.id?" pick":""}"><div class="pic">${ART(o.k,"a"+o.id)}</div><h4>${o.name}</h4><span class="how">${o.how}</span><p class="about">${o.a}</p><p class="tip">${o.p}</p><div class="acts">${o.q?`<a class="btn go" href="${atlNav(o)}" target="_blank" rel="noopener">Directions</a>`:""}<button class="btn" type="button" data-atl="${o.id}" aria-pressed="${pk===o.id}">${pk===o.id?"Our pick ★":"Vote for this"}</button></div></div>`}
 function atlHTML(){
@@ -340,7 +389,7 @@ function atlHTML(){
   `</div><h3 class="sub">Not hungry? See something, then eat at the airport</h3><div class="grid">`+ATL.see.map(atlCard).join("")+`</div></section>`}
 function renderDay(){
   const d=DAYS.find(x=>x.id===cur);
-  $("day").innerHTML=`<div class="dayhead"><h2>${d.title}</h2></div><p class="fixed glass"><span class="dot"></span><span>${d.fixed}</span></p>`+(d.id==="thu"?atlHTML():"")+`<ol class="stops">`+
+  $("day").innerHTML=`<div class="dayhead"><h2>${d.title}</h2></div><p class="fixed glass"><span class="dot"></span><span>${d.fixed}</span></p>`+(d.id==="thu"?seatsHTML()+atlHTML():"")+`<ol class="stops">`+
   d.stops.map((s,i)=>`<li class="stop${S.done[s.id]?" done":""}" id="s-${s.id}"><div class="t">${s.t}</div><div class="rail"><span class="n${s.home?" home":""}">${S.done[s.id]?"✓":s.home?"★":i+1}</span></div><div class="card glass">${s.k?`<div class="pic">${ART(s.k,s.id)}</div>`:""}<h3>${s.name}</h3>${s.a?`<p class="about">${s.a}</p>`:""}<p class="tip">${s.p}</p>
    <div class="acts"><a class="btn go" href="${nav(s)}" target="_blank" rel="noopener">Directions</a><button class="btn" type="button" data-done="${s.id}" aria-pressed="${!!S.done[s.id]}">${S.done[s.id]?"Done ✓":"Mark done"}</button></div>
    ${s.c?`<div class="chal"><span><b>Challenge:</b> ${s.c}</span><button class="btn" type="button" data-stamp="${s.id}" aria-pressed="${!!S.stamps[s.id]}">${S.stamps[s.id]?"Stamped ✓":"Stamp it"}</button></div>`:""}</div></li>`).join("")+`</ol>`;
@@ -348,6 +397,7 @@ function renderDay(){
 $("day").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.done){const k=b.dataset.done;S.done[k]=!S.done[k];save();renderDay();draw()}
   if(b.dataset.stamp){toggleStamp(b.dataset.stamp)}
+  if(b.dataset.me){S.me=S.me===b.dataset.me?"":b.dataset.me;save();renderDay()}
   if(b.dataset.atl){S.atl=S.atl===b.dataset.atl?"":b.dataset.atl;save();renderDay()}});
 function show(id,user){cur=id;try{localStorage.setItem(KEY+"-tab",id)}catch(e){}
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.d===id));
