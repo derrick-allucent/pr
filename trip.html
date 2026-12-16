@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Puerto Rico trip map</title>
+<meta name="claude:search" content="A day-by-day trip map for a December family trip around Puerto Rico, with numbered stops on an illustrated island map, a timeline of each day's stops, directions buttons and check-off boxes. It doubles as a family passport game with stamp challenges at each stop, a bingo card of island sights and a points scoreboard. Like a travel itinerary app crossed with a kids' activity book.">
+<style>
+/* VOICE everyday travel app for a family on the road; bright, calm, thumb-friendly
+   IDEA Apple's Liquid Glass: frosted, light-catching panels floating over a Caribbean sea-and-sunset wash
+   PICTURE the island drawn large on a deep sea, inside a rounded glass frame, zooming to the day's numbered route
+   COLOUR sky-to-sea-to-sunset wash, translucent white glass, system blue for actions, coral for pins and stamps, mint for done
+   TYPE the Apple system font (SF Pro) at heavy weights for titles and times
+   LAYOUT title over a floating map card; sticky glass day bar; timeline of glass cards; glass passport panel */
+:root{color-scheme:light dark;--ink:light-dark(#0b1a24,#f2f7fa);--soft:light-dark(rgba(11,26,36,.62),rgba(242,247,250,.64));--glass:light-dark(rgba(255,255,255,.52),rgba(28,42,56,.46));--glass2:light-dark(rgba(255,255,255,.7),rgba(40,58,76,.6));--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16));--hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18));--shadow:light-dark(rgba(20,60,90,.16),rgba(0,0,0,.45));--blue:#0a84ff;--coral:#ff6b4a;--mint:#30d158;--teal:#40c8e0;--gold:#ffc145;--sea:#0b4f7c;--sea2:#1595c4;--sand:#f3e5c3;--land:light-dark(#b8e0a0,#5f9a6c);--shore:light-dark(#79b866,#3f7550);--wash:light-dark(#dff2ff,#06131e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;background:radial-gradient(70% 45% at 8% 0%,light-dark(rgba(100,210,255,.6),rgba(30,110,170,.45)),transparent 70%),radial-gradient(55% 40% at 100% 25%,light-dark(rgba(255,140,110,.35),rgba(150,60,90,.35)),transparent 70%),radial-gradient(80% 50% at 40% 100%,light-dark(rgba(64,200,224,.35),rgba(20,90,110,.35)),transparent 70%),var(--wash);background-attachment:fixed;min-height:100vh}
+h1,h2,h3{font-weight:800;letter-spacing:-.022em;line-height:1.08;margin:0}
+button,input,a{font:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn,.tabs button,.stamp,.bingo button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(16px,4vw)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 10px 30px -12px var(--shadow)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;padding-bottom:6px}
+.title{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,32px) max(16px,4vw) 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.title h1{font-size:clamp(30px,4.6vw,46px)}
+.title p{margin:6px 0 0;color:var(--soft);font-size:15px;font-weight:500}
+.count{flex:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.mapbox{position:relative;height:clamp(270px,44vw,450px);margin:0 max(12px,3vw);border-radius:32px;overflow:hidden;background:radial-gradient(120% 100% at 20% 0%,var(--sea2),var(--sea) 62%,#06304e);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 50px -24px var(--shadow)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{position:absolute;left:14px;bottom:14px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px}
+.daybar{position:sticky;top:0;z-index:5;padding:10px 0;background:light-dark(rgba(235,246,252,.55),rgba(8,20,30,.5));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--edge)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px max(16px,4vw);scrollbar-width:none;max-width:1240px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:48px;border-radius:18px;padding:6px 15px;color:var(--ink);cursor:pointer;text-align:left;line-height:1.15;background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi);transition:background .2s,color .2s,transform .15s}
+.tabs button:active{transform:scale(.97)}
+.tabs button b{display:block;font-size:16px;font-weight:800}
+.tabs button span{font-size:12.5px;color:var(--soft);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -8px rgba(10,132,255,.6)}
+.tabs button[aria-selected=true] span{color:rgba(255,255,255,.85)}
+</style>
+<header class="hero">
+  <div class="title"><div><h1>Puerto Rico, Dec 17 to 23</h1><p>Home base in Palmas del Mar, Sunday night in San Germán</p></div><div class="count glass" id="count"></div></div>
+  <div class="mapbox" id="mapbox">
+    <svg id="map" role="img" aria-label="Map of Puerto Rico with the day's stops"></svg>
+    <div class="hint">Tap a pin to jump to the stop · pins are approximate</div>
+  </div>
+</header>
+<nav class="daybar" aria-label="Trip days"><div class="tabs" id="tabs" role="tablist"></div></nav>
+
+<style>
+.day{padding-block:clamp(22px,3.5vw,36px) 12px}
+.dayhead h2{font-size:clamp(26px,3.6vw,34px);text-wrap:balance}
+.fixed{display:flex;gap:10px;align-items:flex-start;border-radius:20px;padding:12px 16px;margin:14px 0 0;font-weight:500;background:light-dark(rgba(255,236,228,.62),rgba(90,40,34,.42))}
+.fixed b{color:var(--coral);font-weight:800;white-space:nowrap}
+.fixed .dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-top:8px;box-shadow:0 0 0 4px rgba(255,107,74,.2)}
+.stops{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.stop{display:grid;grid-template-columns:5.4em 34px minmax(0,1fr);gap:0 12px;position:relative;padding-bottom:14px}
+.stop .t{font-weight:800;font-size:15px;text-align:right;padding-top:15px;white-space:nowrap;color:var(--soft);font-variant-numeric:tabular-nums}
+.rail{position:relative;display:flex;justify-content:center}
+.rail::before{content:"";position:absolute;top:0;bottom:-14px;width:2px;background:light-dark(rgba(11,26,36,.12),rgba(255,255,255,.14))}
+.stop:last-child .rail::before{bottom:auto;height:30px}
+.n{position:relative;margin-top:11px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#fff;font-weight:800;font-size:14px;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 12px -4px rgba(255,107,74,.7)}
+.n.home{background:var(--blue);box-shadow:0 4px 12px -4px rgba(10,132,255,.7)}
+.stop.done .n{background:var(--mint);box-shadow:0 4px 12px -4px rgba(48,209,88,.7)}
+.card{border-radius:24px;padding:14px 16px 16px;transition:border-color .3s}
+.stop.hit .card{border-color:var(--coral)}
+.card h3{font-size:18px;letter-spacing:-.015em}
+.stop.done .card h3{text-decoration:line-through;text-decoration-thickness:2px;opacity:.5}
+.card p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--edge);background:var(--glass2);box-shadow:inset 0 1px 0 var(--hi);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.go{background:var(--blue);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 18px -8px rgba(10,132,255,.6)}
+.btn[aria-pressed=true]{background:var(--mint);border-color:rgba(255,255,255,.35);color:#fff}
+.chal{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:18px;background:light-dark(rgba(64,200,224,.14),rgba(64,200,224,.12));border:1px solid light-dark(rgba(64,200,224,.45),rgba(64,200,224,.3))}
+.chal span{flex:1 1 14em;font-size:15px}
+.chal b{color:light-dark(#0b7d93,#7fe0f0)}
+.chal .btn[aria-pressed=true]{background:var(--coral)}
+@media(max-width:600px){.stop{grid-template-columns:30px minmax(0,1fr);gap:0 10px}.stop .t{grid-column:2;grid-row:1;text-align:left;padding:0 0 4px;font-size:14px}.rail{grid-column:1;grid-row:1/span 2}.card{grid-column:2}.n{margin-top:0;width:28px;height:28px;font-size:13px}}
+</style>
+<main>
+<section class="day wrap" id="day" aria-live="polite"></section>
+
+<style>
+.pass{margin:28px max(12px,3vw) 0;border-radius:36px}
+.pass .inner{max-width:1080px;margin:0 auto;padding:clamp(28px,5vw,56px) clamp(16px,3vw,40px)}
+.pass h2{font-size:clamp(28px,4vw,40px)}
+.pass p.lead{color:var(--soft);margin:8px 0 0;max-width:62ch}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px;margin-top:24px}
+.stamp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;padding:14px;font-size:12.5px;line-height:1.2;color:var(--soft);background:var(--glass);border:1.5px dashed light-dark(rgba(11,26,36,.2),rgba(255,255,255,.22));box-shadow:inset 0 1px 0 var(--hi);cursor:pointer;transition:transform .25s}
+.stamp b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
+.stamp.on{color:#fff;padding:22px;border:none;background:radial-gradient(circle closest-side,var(--coral) 72%,#fff 73% 75%,var(--coral) 76%);transform:rotate(var(--r,-8deg));-webkit-mask:radial-gradient(circle closest-side,#000 90%,transparent 91%),repeating-conic-gradient(#000 0 5deg,transparent 5deg 10deg);mask:radial-gradient(circle closest-side,#000 90%,transparent 91%),repeating-conic-gradient(#000 0 5deg,transparent 5deg 10deg)}
+.stamp.on b{color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,3vw,44px);margin-top:44px}
+@media(max-width:780px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pass h3{font-size:24px}
+.rules{color:var(--soft);font-size:15px;margin:8px 0 0}
+.bingo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.bingo button{aspect-ratio:1;border:1px solid var(--edge);border-radius:16px;background:var(--glass2);box-shadow:inset 0 1px 0 var(--hi);color:var(--ink);font-size:12.5px;font-weight:600;line-height:1.15;padding:4px;cursor:pointer;overflow-wrap:anywhere;transition:background .2s}
+.bingo button[aria-pressed=true]{background:var(--gold);border-color:rgba(255,255,255,.5);color:#3a2600;font-weight:800}
+.bingo button.free{background:var(--coral);color:#fff;font-weight:800}
+.bline{margin:12px 0 0;font-weight:800;color:light-dark(#b37400,var(--gold))}
+.board{border-radius:24px;padding:8px;margin-top:14px;background:var(--glass2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi)}
+.players{list-style:none;padding:0;margin:0;display:grid}
+.players li{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.4em 44px;gap:8px;align-items:center;padding:6px;border-radius:16px}
+.players li+li{border-top:1px solid light-dark(rgba(11,26,36,.08),rgba(255,255,255,.08))}
+.players li.lead{background:rgba(255,193,69,.2)}
+.players input{width:100%;min-height:44px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);padding:8px 10px;font-size:16px;font-weight:700}
+.players input:hover,.players input:focus{border-color:var(--edge);background:var(--glass)}
+.players input::placeholder{color:var(--soft);font-weight:500}
+.players button{width:44px;height:44px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);box-shadow:inset 0 1px 0 var(--hi);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer}
+.players button[data-a]{background:var(--blue);color:#fff;border-color:rgba(255,255,255,.35)}
+.players output{text-align:center;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.players li.lead output{color:light-dark(#b37400,var(--gold))}
+.reset{margin-top:16px}
+.foot{color:var(--soft);font-size:14px;padding-block:24px}
+</style>
+<section class="pass glass" id="passport">
+  <div class="inner">
+    <h2>Family passport</h2>
+    <p class="lead">Each stop has a challenge. Finish it, stamp the passport here or on the stop card, and give the first person who did it a point. The winner on Wednesday picks the morning's favorite to revisit.</p>
+    <div class="stamps" id="stamps"></div>
+    <div class="pgrid">
+      <div>
+        <h3>Island bingo</h3>
+        <p class="rules">Tap a square when anyone spots it. A full row, column or diagonal is worth 3 points to the spotter.</p>
+        <div class="bingo" id="bingo"></div>
+        <p class="bline" id="bline"></p>
+      </div>
+      <div>
+        <h3>Scoreboard</h3>
+        <p class="rules">Type each player's name. Stamps, bingo lines and bonus calls go here.</p>
+        <div class="board"><ul class="players" id="players"></ul></div>
+        <button class="btn reset" id="reset" type="button">Reset passport, bingo and scores</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot wrap">Works offline. Ticks, stamps and scores are saved on this phone only, so let one phone hold the family passport. Details come from the trip doc; check it for bookings and anything that changed.</footer>
+
+<script>
+{
+const ISLAND="M922 219L917 215L911 217L902 220L865 229L858 233L848 229L833 231L820 229L813 215L820 215L823 215L832 214L842 211L850 206L857 200L860 198L897 192L904 193L921 199L944 199L951 202L956 208L951 209L939 209L936 210L927 216L924 219ZM954 138L948 128L927 110L939 108L953 111L964 116L970 125L963 125L966 128L961 128L958 127L954 125L954 121L951 121L954 130L956 133L954 138ZM790 138L788 144L791 148L796 150L801 146L801 150L801 155L808 162L803 165L801 170L798 170L793 163L788 163L786 168L791 175L786 178L781 177L773 173L764 175L756 180L747 182L739 185L731 194L715 219L714 233L707 241L694 244L692 248L695 263L687 271L670 282L645 290L635 290L625 288L615 287L610 288L594 293L591 293L578 293L567 296L541 310L535 311L530 311L525 311L522 313L519 310L519 307L524 305L525 302L522 300L519 297L509 305L504 307L497 305L485 303L480 302L478 299L477 296L473 293L468 290L463 289L456 289L445 293L431 302L423 300L413 293L406 284L398 279L389 281L382 282L377 284L371 286L355 287L350 289L345 293L340 293L332 289L329 292L325 293L324 288L315 287L295 289L292 288L278 283L260 283L260 277L255 274L250 276L243 279L243 283L250 283L244 291L234 296L224 298L214 300L199 300L192 301L187 300L184 302L182 306L182 310L174 309L167 304L157 293L147 293L137 291L125 291L118 289L112 294L105 298L96 300L91 299L76 298L64 293L59 296L63 307L58 307L51 297L49 292L49 278L61 273L64 271L68 270L71 268L73 264L71 262L66 259L61 261L54 258L54 248L58 244L63 241L61 236L59 228L64 223L64 207L68 189L71 185L76 181L78 175L76 170L69 165L63 141L58 132L48 130L39 128L31 113L27 106L22 97L24 94L38 90L48 86L56 82L63 77L75 68L76 57L71 49L69 37L78 25L101 18L127 19L144 27L192 37L241 30L248 31L266 38L273 38L292 33L317 31L330 33L342 38L350 36L379 36L399 42L438 33L475 45L497 38L520 47L525 43L532 43L535 47L537 51L541 52L546 50L549 45L554 47L552 52L562 57L562 62L566 68L572 69L589 64L589 61L581 60L572 55L566 48L561 43L591 52L598 54L604 56L611 57L618 54L621 47L633 50L653 56L662 51L667 52L673 57L687 60L695 65L704 73L709 71L714 67L715 70L714 72L712 77L715 76L721 73L724 72L731 83L739 87L746 83L758 93L774 95L783 89L786 86L790 83L795 84L795 87L790 111L788 132L790 138Z";
+const LON0=-67.32,LON1=-65.18,LAT0=17.86,LAT1=18.56,MW=1000,MH=344;
+const px=(lat,lon)=>[(lon-LON0)/(LON1-LON0)*MW,(LAT1-lat)/(LAT1-LAT0)*MH];
+const HOME={name:"Palmas del Mar (home)",lat:18.0788,lon:-65.8046,q:"18.0788328,-65.8045871"};
+const SAVED="https://maps.app.goo.gl/zyd4jdjxxVKeyTkcA";
+const DAYS=[
+ {id:"thu",tab:"Thu 17",sub:"Fly in",date:"2026-12-17",title:"Travel day",fixed:"<b>12:30 AM Fri</b> SIXT pickup. Confirm the late pickup with SIXT (+1-787-791-1991) before you fly.",stops:[
+  {id:"sju1",t:"11:44 PM",name:"Land at San Juan (SJU)",lat:18.4394,lon:-66.0018,q:"Luis Muñoz Marín International Airport",p:"Frontier from Atlanta. Look for the SIXT shuttle at column 1 outside the terminal."},
+  {id:"sixt1",t:"12:30 AM",name:"SIXT branch, Carolina",lat:18.4424,lon:-66.0153,q:"SIXT San Juan Airport, Calle Dalia, Carolina",p:"Pick up the van. Bring licenses, ID and the physical credit card."},
+  {id:"home1",t:"1:30 AM",name:"Palmas del Mar",home:1,p:"About 45 minutes. Gate codes are in your texts."}]},
+ {id:"fri",tab:"Fri 18",sub:"Las Tinajas",date:"2026-12-18",title:"Palmas morning, Las Tinajas with the Days",fixed:"Check NWS San Juan in the morning. Skip the river after heavy rain or if the water is rising.",stops:[
+  {id:"palm1",t:"Late morning",name:"Palmas del Mar beach and pools",home:1,p:"Slow start after the late landing. Lunch at the house.",c:"Spot a sailboat and give it a name."},
+  {id:"tin",t:"1:45 PM",name:"Las Tinajas, Ceiba",lat:18.2530,lon:-65.7150,link:"https://maps.app.goo.gl/fCTVehNWaKr4V57o9",p:"Meet the Days at the trailhead and confirm permission for the private land. Muddy trail. No jumping, no rope swing.",c:"Find a rock shaped like an animal."},
+  {id:"din1",t:"6:00 PM",name:"Takeout and home",home:1,p:"Pollo guisado with arroz con habichuelas. Ask for sin aguacate."}]},
+ {id:"sat",tab:"Sat 19",sub:"Temple, Old San Juan",date:"2026-12-19",title:"Temple, car swap, Old San Juan",fixed:"<b>1:30 PM</b> arrive at the temple for the 2:00 PM session. <b>6:15 PM</b> drive back for the 8:00 PM buffet.",stops:[
+  {id:"econo",t:"6:00 AM",name:"Econo, Humacao",lat:18.1495,lon:-65.8270,q:"Econo Humacao PR-3",p:"Groceries for the week and ice for Sunday's cooler. No-cook or microwave only."},
+  {id:"temple",t:"1:30 PM",name:"San Juan Puerto Rico Temple",lat:18.3890,lon:-66.0400,q:"San Juan Puerto Rico Temple",p:"Drop the 4, then Derrick and Kate swap the van for the friend's car."},
+  {id:"sixt2",t:"~2:00 PM",name:"Return the van at SIXT",lat:18.4424,lon:-66.0153,q:"SIXT San Juan Airport, Calle Dalia, Carolina",p:"Return is booked for 4 PM, so there is cushion."},
+  {id:"osj",t:"~3:30 PM",name:"Old San Juan",lat:18.4655,lon:-66.1160,q:"Old San Juan",p:"Drop the family and park once. Capilla del Cristo, La Rogativa, Cuartel de Ballajá, Christmas lights.",c:"Find a street of blue cobblestones (adoquines)."},
+  {id:"morro",t:"5:50 PM",name:"El Morro at sunset",lat:18.4709,lon:-66.1238,q:"Castillo San Felipe del Morro",p:"Outside only; the fort closes at 5. Watch for kites on the big lawn.",c:"Count the sentry boxes (garitas) you can see."},
+  {id:"buf",t:"8:00 PM",name:"Christmas buffet, Palmas",home:1,p:"Fill the friend's car with gas tonight. Make Sunday's sandwiches."}]},
+ {id:"sun",tab:"Sun 20",sub:"Beach scouting",date:"2026-12-20",title:"Church in Ponce, then scouting northwest beaches",fixed:"Scouting day: no buying, no swimming, quick 15-minute looks at free beaches. Church at <b>10:00 AM</b>; sunset at Rincón about <b>5:50 PM</b>. Running late? Cut Shacks, then Crash Boat.",stops:[
+  {id:"sal",t:"8:25 AM",name:"Salinas apartment",lat:17.9775,lon:-66.2980,link:SAVED,p:"On the way, right off PR-52. Leave Palmas at 7:15 AM.",c:"Dad tells one story from this apartment."},
+  {id:"church",t:"10:00 AM",name:"Church, Barrio Ponce 1",lat:18.0050,lon:-66.6000,q:"7713 Calle Doctor Tommayrac, Ponce",p:"Christmas service, one hour. Arrive about 9:30; the ward probably meets in Spanish."},
+  {id:"ponce",t:"11:00 AM",name:"Ponce apartment and Plaza Las Delicias",lat:18.0119,lon:-66.6141,q:"Plaza Las Delicias, Ponce",p:"Cooler lunch. Parque de Bombas and the cathedral are free; the Christmas market is look-only today.",c:"Find the red-and-black striped firehouse."},
+  {id:"are",t:"~1:15 PM",name:"Arecibo apartment",lat:18.4724,lon:-66.7157,link:SAVED,p:"About 1 hr 15 min on PR-10 through the mountains. Pin is in your saved list.",c:"Dad tells one story from this apartment."},
+  {id:"poza",t:"~1:55 PM",name:"Poza del Obispo and Arecibo lighthouse",lat:18.4830,lon:-66.6990,q:"Poza del Obispo, Arecibo",p:"Free. 15-minute look only today; no swimming.",c:"Find the spot where the waves crash over the rocks."},
+  {id:"guaj",t:"~2:55 PM",name:"Guajataca Tunnel and beach view",lat:18.4915,lon:-66.9400,q:"Túnel de Guajataca",p:"Free entrance and parking at the PR-2 entrance. Walk the old railroad tunnel to the beach view; strong currents here.",c:"Test the echo in the tunnel."},
+  {id:"teo",t:"~3:30 PM",name:"Pozo Teodoro and Montones",lat:18.5090,lon:-67.0480,q:"Playa Montones, Isabela",p:"Two natural pools next to each other on PR-466, and the likeliest Monday swims. Free roadside or dirt-lot parking only.",c:"Vote: which pool do we swim in tomorrow?"},
+  {id:"jobos",t:"~4:10 PM",name:"Jobos Beach and Pozo de Jacinto",lat:18.5130,lon:-67.0750,q:"Playa Jobos, Isabela",p:"Free street parking only. Strong winter currents except the rock-protected east side; stay back from the blowhole.",c:"Watch the blowhole spray from a safe distance."},
+  {id:"shacks",t:"~4:30 PM",name:"Shacks Beach",lat:18.5140,lon:-67.1000,q:"Playa Shacks, Isabela",p:"Reef and snorkel spot; look today. Cut it first if you're running late.",c:"Spot a surfer or a windsurfer."},
+  {id:"crash",t:"~5:05 PM",name:"Crash Boat Beach",lat:18.4580,lon:-67.1650,q:"Crash Boat Beach, Aguadilla",p:"Free-parking side only (the main lot charges). Old pier closed; wade-only in winter. Cut it second if late.",c:"Find the most colorful boat or mural."},
+  {id:"rincon",t:"~5:45 PM",name:"Rincón lighthouse at sunset",lat:18.3620,lon:-67.2700,q:"Punta Higüero Lighthouse, Rincón",p:"El Faro park is free and open daily. Sunset about 5:50; the Domes overlook is a short walk north.",c:"Count the surfers you can see."},
+  {id:"bnb1",t:"~6:45 PM",name:"Airbnb, San Germán",lat:18.0845,lon:-67.0756,q:"18.084460577712488,-67.07559975399661",p:"Check-in after 3 PM; the key code arrives 24 hours ahead. Cooler dinner. The pool and hot tub have no gate."}]},
+ {id:"mon",tab:"Mon 21",sub:"Cabo Rojo, bio bay",date:"2026-12-21",title:"Cabo Rojo and the La Parguera bio bay",fixed:"Pick two before the <b>5:00 PM</b> check-in: waterfalls (Gozalandia and Salto Collazo), a swim at Sunday's favorite beach, or the calm Caribbean side (Buyé, Playa Sucia, Combate). Check the surf forecast first.",stops:[
+  {id:"bnb2",t:"8:30 AM",name:"Check out of the Airbnb",lat:18.0845,lon:-67.0756,q:"18.084460577712488,-67.07559975399661",p:"Early only if you're doing Gozalandia; otherwise enjoy the morning and leave by noon."},
+  {id:"goz",t:"~9:45 AM",name:"Gozalandia falls (optional)",lat:18.3433,lon:-66.9945,q:"Cascada Gozalandia, San Sebastián",p:"About 1 hr 15 min. $10 cash parking. No jumping, no climbing wet rocks.",c:"Spot the second waterfall upstream."},
+  {id:"collazo",t:"~11:30 AM",name:"Salto Collazo (optional)",lat:18.3330,lon:-66.9650,q:"Salto Collazo, San Sebastián",p:"Free roadside waterfall on PR-111, about 10 min from Gozalandia. Look from the bridge; watch the traffic.",c:"Count how many drops the waterfall has."},
+  {id:"buye",t:"~11:00 AM",name:"Playa Buyé (calm swim)",lat:18.0560,lon:-67.2050,q:"Playa Buyé, Cabo Rojo",p:"Roped-off swimming area with calm, clear water; about 30 min from the Airbnb. Free roadside parking along Camino Buyé. The easiest swim of the day.",c:"Spot a fish in the clear water."},
+  {id:"boq",t:"~1:15 PM",name:"Late lunch in Boquerón",lat:18.0270,lon:-67.1700,q:"Boquerón, Cabo Rojo",p:"Seafood stands in the village. Ask for sin aguacate.",c:"Order your own food in Spanish."},
+  {id:"salt",t:"~1:45 PM",name:"Cabo Rojo salt flats",lat:17.9540,lon:-67.2010,q:"Cabo Rojo Salt Flats Interpretation Center",p:"Observation tower is open Mondays until 3:30 PM. Free.",c:"Find pink water in the salt ponds."},
+  {id:"faro",t:"~2:30 PM",name:"Los Morrillos lighthouse and Playa Sucia",lat:17.9335,lon:-67.1915,q:"Faro Los Morrillos, Cabo Rojo",p:"Lighthouse from outside, then the crescent beach next door if time allows.",c:"Take a family photo with the lighthouse behind you."},
+  {id:"comb",t:"~3:30 PM",name:"Combate Beach",lat:17.9735,lon:-67.2155,q:"Playa Combate, Cabo Rojo",p:"Calm water. Hard departure at 4:05 PM.",c:"Write the family name in the sand and photograph it."},
+  {id:"bio",t:"5:00 PM",name:"Paradise Scuba, La Parguera",lat:17.9712,lon:-67.0466,q:"Paradise Scuba La Parguera",p:"Sunset cruise, swim at Cayo Caracoles, about 30 minutes in the bio bay. Check the empanadas for avocado. Playa Santa in Guánica (calm, free) is another swim option east of here if you have time.",c:"Make the water glow with your hand."},
+  {id:"home5",t:"~10:00 PM",name:"Home to Palmas",home:1,p:"About 2 hr 15 min in the dark; trade drivers if you can."}]},
+ {id:"tue",tab:"Tue 22",sub:"El Yunque, Luquillo",date:"2026-12-22",title:"El Yunque, Luquillo and Fajardo",fixed:"Leave <b>7:20 AM</b> to be at the El Yunque gate when it opens at <b>8:00 AM</b>. Parking fills early.",stops:[
+  {id:"yok",t:"8:00 AM",name:"Yokahú Tower",lat:18.3155,lon:-65.7784,q:"Yokahú Tower, El Yunque",p:"30-minute parking. Climb for the view to the coast.",c:"From the top, find the ocean."},
+  {id:"coca",t:"8:45 AM",name:"La Coca Falls",lat:18.3207,lon:-65.7712,q:"La Coca Falls, El Yunque",p:"Roadside falls, 30-minute parking. Skip the La Coca Trail.",c:"Hear a coquí, or do your best coquí call."},
+  {id:"jd",t:"9:15 AM",name:"Juan Diego Falls",lat:18.3015,lon:-65.7850,q:"Juan Diego Falls, El Yunque",p:"Short easy trail to a pool you can wade into. Parking is time-limited.",c:"Spot an anole lizard."},
+  {id:"paylas",t:"~10:45 AM",name:"Las Paylas waterslides",lat:18.3600,lon:-65.7270,q:"Las Paylas, Luquillo",p:"$10 parking plus $1 each. Slide pools are 8+ ft deep, so little ones stay at the edges. After heavy rain, do the Angelito Trail on PR-988 instead.",c:"Everyone rides the slide at least once."},
+  {id:"luq",t:"~12:00 PM",name:"Luquillo kiosks and beach",lat:18.3800,lon:-65.7230,q:"Kioskos de Luquillo",p:"Alcapurrias, bacalaítos, pinchos (sin aguacate), then swim at the calm beach.",c:"Everyone tries one food they've never had."},
+  {id:"esc",t:"~2:30 PM",name:"Escondida Beach hike",lat:18.3745,lon:-65.6275,q:"Playa Escondida, Fajardo",p:"25-minute mangrove trail to a quiet cove. No swimming (currents). Optional after: the Ceiba Running Dock, 25 to 30 min away, view from shore.",c:"Spot a crab in the mangroves."},
+  {id:"croa",t:"~4:15 PM",name:"Las Croabas at sunset",lat:18.3640,lon:-65.6260,q:"Las Croabas, Fajardo",p:"Pelicans, fishing boats and the 5:50 PM sunset.",c:"Spot a pelican diving."},
+  {id:"home6",t:"~7:00 PM",name:"Pernil dinner at home",home:1,p:"Pick up the takeout on the way (about 40 min)."}]},
+ {id:"wed",tab:"Wed 23",sub:"Favorites, fly home",date:"2026-12-23",title:"Open day for favorites, then the midnight airport ride",fixed:"<b>12:00 AM</b> Genia picks you up at the house. Gate by <b>1:44 AM</b>; flight at <b>2:29 AM</b>.",stops:[
+  {id:"hnr",t:"Morning",name:"Humacao Nature Reserve (or a favorite)",lat:18.1720,lon:-65.7660,q:"Reserva Natural de Humacao",p:"Kayak the lagoons (about $20 a person an hour; call 787-852-6058), or go back to the family's favorite spot from the trip.",c:"Spot an iguana."},
+  {id:"pack",t:"Afternoon",name:"Shower, pack and dinner",home:1,p:"At the house. Piñones only as an earlier dinner run if you have the car.",c:"Everyone names their favorite stop of the trip."},
+  {id:"ride",t:"12:00 AM",name:"Genia's pickup",home:1,p:"Be packed before midnight. Check in on the Frontier app and save boarding passes first."},
+  {id:"sju2",t:"~12:50 AM",name:"San Juan airport, Terminal B",lat:18.4394,lon:-66.0018,q:"Luis Muñoz Marín International Airport",p:"No checked bags. Boarding ends 2:09 AM. Home to Austin on Christmas Eve morning."}]}
+];
+
+const BINGO=["Iguana","Pelican","Rooster by the road","Mofongo","Tostones","Flan","Flag on a house","Lechonera sign","Parranda music","Waterfall","Lighthouse","Pink salt pond","Mangroves","Fort cannon","Plaza lights","Horse by the road","Piragua cart","Anole lizard","Crab","Kite at El Morro","Coconut palm","Rainbow","Vejigante mask","Someone says ¡Wepa!"];
+
+const KEY="pr-trip-2026";
+let S={done:{},stamps:{},bingo:[],players:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+if(!S.players.length)S.players=[{n:"Derrick",p:0},{n:"Kate",p:0},{n:"",p:0},{n:"",p:0},{n:"",p:0},{n:"",p:0},{n:"",p:0}];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const pos=s=>s.home?[HOME.lat,HOME.lon]:[s.lat,s.lon];
+const nav=s=>s.link||"https://maps.apple.com/?dirflg=d&daddr="+encodeURIComponent(s.home?HOME.q:(s.q||(s.lat+","+s.lon)));
+
+const now=new Date(),today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+let cur=(DAYS.find(d=>d.date===today)||{}).id;
+if(!cur){try{cur=localStorage.getItem(KEY+"-tab")}catch(e){}}
+if(!DAYS.some(d=>d.id===cur))cur="fri";
+const start=new Date(2026,11,17),days=Math.ceil((start-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$("count").textContent=days>1?days+" days to go":days===1?"Tomorrow!":today<="2026-12-23"?"On the island":"Back home";
+
+$("tabs").innerHTML=DAYS.map(d=>`<button role="tab" id="tab-${d.id}" data-d="${d.id}" aria-selected="${d.id===cur}"><b>${d.tab}</b><span>${d.sub}</span></button>`).join("");
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.d,true)});
+
+/* map */
+const svg=$("map");let vb=[0,0,MW,MH],anim=null;
+function target(d){
+  const pts=d.stops.map(s=>px(...pos(s))).concat([px(HOME.lat,HOME.lon)]);
+  let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+  const W=svg.clientWidth||800,Hh=svg.clientHeight||400,ar=W/Hh;
+  let w=Math.max(x1-x0,240)*1.3,h=Math.max(y1-y0,120)*1.45;
+  if(w/h<ar)w=h*ar;else h=w/ar;
+  return [(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h];
+}
+function draw(){
+  const d=DAYS.find(x=>x.id===cur),W=svg.clientWidth||800,u=vb[2]/W;
+  const towns=[["San Juan",18.452,-66.07],["Ponce",18.035,-66.62],["Arecibo",18.44,-66.74],["Mayagüez",18.2,-67.13],["Fajardo",18.33,-65.66],["Humacao",18.15,-65.83]];
+  const route=[px(HOME.lat,HOME.lon)].concat(d.stops.map(s=>px(...pos(s))));
+  if(d.id==="thu"||d.id==="mon"){route.shift()}
+  const pts=route.map(p=>p.join(",")).join(" ");
+  let h=`<defs><pattern id="wv" width="${40*u}" height="${14*u}" patternUnits="userSpaceOnUse"><path d="M0 ${7*u} q${10*u} ${-5*u} ${20*u} 0 t${20*u} 0" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="${1.2*u}"/></pattern><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--land)"/><stop offset="1" stop-color="var(--shore)"/></linearGradient></defs>`;
+  h+=`<rect x="${vb[0]-50}" y="${vb[1]-50}" width="${vb[2]+100}" height="${vb[3]+100}" fill="url(#wv)"/>`;
+  h+=`<path d="${ISLAND}" fill="#04243a" opacity=".35" transform="translate(${4*u} ${7*u})"/>`;
+  h+=`<path d="${ISLAND}" fill="none" stroke="var(--teal)" stroke-opacity=".35" stroke-width="${9*u}" stroke-linejoin="round"/>`;
+  h+=`<path d="${ISLAND}" fill="var(--sand)" stroke="var(--sand)" stroke-width="${3*u}" stroke-linejoin="round"/>`;
+  h+=`<path d="${ISLAND}" fill="url(#lg)" stroke="var(--shore)" stroke-width="${1*u}" stroke-linejoin="round" transform="translate(0 ${-1.2*u})"/>`;
+  h+=towns.map(([n,la,lo])=>{const[x,y]=px(la,lo);return `<text x="${x}" y="${y}" font-size="${12*u}" fill="#123222" fill-opacity=".55" font-weight="700" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">${n}</text>`}).join("");
+  h+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="${7*u}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  h+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${2.5*u}" stroke-dasharray="${7*u} ${6*u}" stroke-linecap="round"/>`;
+  const[hx,hy]=px(HOME.lat,HOME.lon);
+  h+=`<circle cx="${hx+1.5*u}" cy="${hy+3*u}" r="${16*u}" fill="#000" opacity=".22"/><circle cx="${hx}" cy="${hy}" r="${16*u}" fill="var(--blue)" stroke="#fff" stroke-width="${3*u}"/><text x="${hx}" y="${hy+6*u}" font-size="${17*u}" fill="#fff" text-anchor="middle">★</text>`;
+  const placed=[[hx,hy]];
+  d.stops.forEach((s,i)=>{if(s.home)return;let[x,y]=px(s.lat,s.lon);const dn=S.done[s.id];
+    for(let a=0;a<12&&placed.some(([p2,q2])=>Math.hypot(x-p2,y-q2)<32*u);a++){x+=Math.cos(a*2.1+0.6)*32*u;y+=Math.sin(a*2.1+0.6)*32*u}
+    placed.push([x,y]);
+    h+=`<g class="pin" data-s="${s.id}" style="cursor:pointer"><circle cx="${x+1.5*u}" cy="${y+3*u}" r="${15*u}" fill="#000" opacity=".22"/><circle cx="${x}" cy="${y}" r="${15*u}" fill="${dn?"var(--mint)":"var(--coral)"}" stroke="#fff" stroke-width="${3*u}"/><text x="${x}" y="${y+5*u}" font-size="${14*u}" font-weight="800" fill="#fff" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">${dn?"✓":i+1}</text></g>`});
+  svg.setAttribute("viewBox",vb.join(" "));svg.innerHTML=h;
+}
+function fly(to){
+  cancelAnimationFrame(anim);const from=vb.slice(),t0=performance.now(),dur=matchMedia("(prefers-reduced-motion:reduce)").matches?0:700;
+  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=k<.5?4*k*k*k:1-((-2*k+2)**3)/2;vb=from.map((v,i)=>v+(to[i]-v)*e);draw();if(k<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+svg.addEventListener("click",e=>{const g=e.target.closest(".pin");if(!g)return;const el=$("s-"+g.dataset.s);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),1600)}});
+const mapRO=new ResizeObserver(()=>{vb=target(DAYS.find(x=>x.id===cur));draw()});mapRO.observe(svg);
+
+function renderDay(){
+  const d=DAYS.find(x=>x.id===cur);
+  $("day").innerHTML=`<div class="dayhead"><h2>${d.title}</h2></div><p class="fixed glass"><span class="dot"></span><span>${d.fixed}</span></p><ol class="stops">`+
+  d.stops.map((s,i)=>`<li class="stop${S.done[s.id]?" done":""}" id="s-${s.id}"><div class="t">${s.t}</div><div class="rail"><span class="n${s.home?" home":""}">${S.done[s.id]?"✓":s.home?"★":i+1}</span></div><div class="card glass"><h3>${s.name}</h3><p>${s.p}</p>
+   <div class="acts"><a class="btn go" href="${nav(s)}" target="_blank" rel="noopener">Directions</a><button class="btn" type="button" data-done="${s.id}" aria-pressed="${!!S.done[s.id]}">${S.done[s.id]?"Done ✓":"Mark done"}</button></div>
+   ${s.c?`<div class="chal"><span><b>Challenge:</b> ${s.c}</span><button class="btn" type="button" data-stamp="${s.id}" aria-pressed="${!!S.stamps[s.id]}">${S.stamps[s.id]?"Stamped ✓":"Stamp it"}</button></div>`:""}</div></li>`).join("")+`</ol>`;
+}
+$("day").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.done){const k=b.dataset.done;S.done[k]=!S.done[k];save();renderDay();draw()}
+  if(b.dataset.stamp){toggleStamp(b.dataset.stamp)}});
+function show(id,user){cur=id;try{localStorage.setItem(KEY+"-tab",id)}catch(e){}
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.d===id));
+  renderDay();fly(target(DAYS.find(x=>x.id===id)));
+  if(user){$("tab-"+id).scrollIntoView({inline:"nearest",block:"nearest"});const top=$("day").getBoundingClientRect().top;if(top<0)$("day").scrollIntoView({behavior:"smooth"})}}
+
+const ALL=DAYS.flatMap(d=>d.stops.filter(s=>s.c).map(s=>({...s,day:d.tab})));
+function toggleStamp(k){S.stamps[k]=!S.stamps[k];save();renderDay();renderStamps()}
+function renderStamps(){
+  $("stamps").innerHTML=ALL.map((s,i)=>`<button type="button" class="stamp${S.stamps[s.id]?" on":""}" data-k="${s.id}" style="--r:${(i*37%19)-9}deg" aria-pressed="${!!S.stamps[s.id]}" title="${esc(s.c)}"><span><b>${s.name.replace(/ \((optional|calm swim)\)/,"")}</b>${s.day}</span></button>`).join("");
+}
+$("stamps").addEventListener("click",e=>{const b=e.target.closest(".stamp");if(b)toggleStamp(b.dataset.k)});
+
+function lines(){const on=i=>i===12||S.bingo.includes(i);let n=0;
+  for(let r=0;r<5;r++){if([0,1,2,3,4].every(c=>on(r*5+c)))n++;if([0,1,2,3,4].every(c=>on(c*5+r)))n++}
+  if([0,6,12,18,24].every(on))n++;if([4,8,12,16,20].every(on))n++;return n}
+function renderBingo(){
+  const cells=BINGO.slice(0,12).concat(["FREE"],BINGO.slice(12));
+  $("bingo").innerHTML=cells.map((t,i)=>i===12?`<button type="button" class="free" disabled>¡Wepa! free</button>`:`<button type="button" data-i="${i}" aria-pressed="${S.bingo.includes(i)}">${t}</button>`).join("");
+  const n=lines(),got=S.bingo.length;$("bline").textContent=n?`${n} bingo line${n>1?"s":""}! ${got} of 24 spotted.`:`${got} of 24 spotted.`;
+}
+$("bingo").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;const i=+b.dataset.i;
+  S.bingo=S.bingo.includes(i)?S.bingo.filter(x=>x!==i):S.bingo.concat(i);save();renderBingo()});
+
+function renderPlayers(){const top=Math.max(...S.players.map(p=>p.p));
+  $("players").innerHTML=S.players.map((p,i)=>`<li class="${top>0&&p.p===top?"lead":""}"><input id="pl-${i}" data-i="${i}" value="${esc(p.n)}" placeholder="Player ${i+1}" aria-label="Player ${i+1} name"><button type="button" data-m="${i}" aria-label="Minus a point">−</button><output>${p.p}</output><button type="button" data-a="${i}" aria-label="Add a point">+</button></li>`).join("")}
+$("players").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){S.players[i].n=e.target.value;save()}});
+$("players").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.a!=null)S.players[b.dataset.a].p++;else if(b.dataset.m!=null)S.players[b.dataset.m].p=Math.max(0,S.players[b.dataset.m].p-1);save();renderPlayers()});
+let armed=null;
+$("reset").addEventListener("click",()=>{const b=$("reset");
+  if(!armed){b.textContent="Tap again to reset everything";armed=setTimeout(()=>{armed=null;b.textContent="Reset passport, bingo and scores"},3000);return}
+  clearTimeout(armed);armed=null;S.stamps={};S.bingo=[];S.players.forEach(p=>p.p=0);save();renderStamps();renderBingo();renderPlayers();renderDay();b.textContent="Reset passport, bingo and scores"});
+
+renderStamps();renderBingo();renderPlayers();
+vb=target(DAYS.find(x=>x.id===cur));show(cur,false);
+}
+</script>
+</body>
+</html>
